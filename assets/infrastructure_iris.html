@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>KINETIC — Infrastructure Iris</title>
+<style>
+  :root{color-scheme:dark;--night:#071321;--line:#6da7da;--bright:#d5edff;--ice:#a6d6ff}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:transparent;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+  .scene{position:relative;width:100%;height:100%;min-height:320px;overflow:hidden;border-radius:18px;
+   border:1px solid rgba(137,187,232,.19);
+   background:radial-gradient(ellipse at 52% 46%,#142d47 0%,#0b1c30 37%,#071321 75%)}
+  #cloud{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .scene:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+   background:linear-gradient(90deg,rgba(7,19,33,.26),transparent 28%,transparent 75%,rgba(7,19,33,.12)),
+              radial-gradient(ellipse at center,transparent 34%,rgba(4,13,24,.42) 100%)}
+  .scene:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+   background-image:linear-gradient(rgba(142,190,229,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(142,190,229,.045) 1px,transparent 1px);
+   background-size:48px 48px;opacity:.55;mask-image:radial-gradient(ellipse,black 10%,transparent 75%)}
+  .top{position:absolute;z-index:2;top:21px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:center;
+    font-size:10px;letter-spacing:.17em;color:#94bce4;font-weight:700}
+  .caption{position:absolute;z-index:2;bottom:20px;left:22px;right:22px;display:flex;align-items:center;justify-content:space-between;
+   gap:12px;font-size:10px;letter-spacing:.12em;font-weight:650;color:#b6cfe9}
+  .caption .pulse{width:5px;height:5px;display:inline-block;border-radius:50%;background:#bbdefa;box-shadow:0 0 10px #96c7fa;margin-right:6px}
+  .arcs{letter-spacing:.1em;color:#86accd}
+  .sr-only{position:absolute;width:1px;height:1px;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap}
+  @media(max-width:500px){.top{top:14px;left:14px;right:14px;font-size:9px}.caption{bottom:14px;left:14px;right:14px;font-size:9px}.arcs{display:none}}
+  @media(prefers-reduced-motion:reduce){.scene{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="scene" role="img" aria-label="Original animated point cloud: an infrastructure iris connecting turbines, industrial buildings and relationship nodes. All elements are illustrative, not actual investments.">
+  <canvas id="cloud" aria-hidden="true"></canvas>
+  <div class="top"><span>THE INFRASTRUCTURE IRIS</span><span>01 / KINETIC</span></div>
+  <div class="caption"><span><span class="pulse"></span> PEOPLE · PLATFORMS · CAPITAL</span><span class="arcs">MOVE TO EXPLORE THE NETWORK</span></div>
+  <span class="sr-only">Technology connects the signals. People make the decisions.</span>
+</div>
+<script>
+(()=>{
+ 'use strict';
+ const canvas=document.getElementById('cloud'), scene=document.querySelector('.scene');
+ const ctx=canvas.getContext('2d',{alpha:true});
+ if(!ctx)return;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const P={x:380,y:260}; let seed=137;
+ function random(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+ const dots=[], links=[], rings=[];
+ function point(x,y,z=0,group=0){ dots.push({x,y,z,group,r:random(),delay:random(),phase:random()*6.283}); }
+ function line(x1,y1,x2,y2,n=40,z=0,group=0){ for(let i=0;i<n;i++){const p=i/(n-1),j=(random()-.5)*1.2;point(x1+(x2-x1)*p+j,y1+(y2-y1)*p+j,z,group);} }
+ function curve(f,n=90,z=0,group=0){for(let i=0;i<n;i++){const p=i/(n-1),xy=f(p);point(xy[0]+(random()-.5)*.75,xy[1]+(random()-.5)*.75,z,group);}}
+ // Iris and optic enclosure: a network lens, not a human or animal eyeball.
+ for(let k=0;k<11;k++){
+  const R=68+k*8.1, h=R*.69;
+  rings.push({r:R,aspect:.69});
+  for(let i=0;i<92;i++){
+   const a=2*Math.PI*(i+random()*.24)/92;
+   const pulse=Math.sin(3*a+k*.34)*2.5;
+   point(P.x+(R+pulse)*Math.cos(a),P.y+(h+pulse)*Math.sin(a),Math.sin(a*2+k)*4,k<4?1:0);
+  }
+ }
+ // Core: densely patterned central infrastructure nexus with radial connections.
+ for(let i=0;i<530;i++){
+   const a=random()*Math.PI*2,rr=4+Math.sqrt(random())*62;
+   point(P.x+rr*Math.cos(a),P.y+rr*.67*Math.sin(a),3*Math.sin(4*a),i%8===0?2:0);
+ }
+ for(let spoke=0;spoke<56;spoke++){
+   const a=spoke*2*Math.PI/56,inner=spoke%3===0?26:39,outer=98+(spoke%6)*8;
+   line(P.x+Math.cos(a)*inner,P.y+Math.sin(a)*inner*.69,P.x+Math.cos(a)*outer,P.y+Math.sin(a)*outer*.69,22,2,1);
+ }
+ // Abstract industrial assets: perspective warehouse, solar panels, turbine masts.
+ const ware=[ [58,336],[194,304],[294,345],[156,380] ];
+ const E=[[0,1],[1,2],[2,3],[3,0]];
+ E.forEach(e=>line(...ware[e[0]],...ware[e[1]],50,-15));
+ [[58,336,58,397],[194,304,194,363],[294,345,294,405],[156,380,156,439]].forEach(a=>line(...a,50,-15));
+ [[58,397,156,439],[156,439,294,405],[294,405,194,363],[194,363,58,397]].forEach(a=>line(...a,38,-15));
+ for(let i=0;i<8;i++)line(92+i*24,337-i*4,188+i*9,376+i*2,28,-15);
+ function turbine(cx,cy,s){
+   line(cx,cy,cx,cy-114*s,95,-12,1);
+   const yy=cy-114*s;
+   for(let blade=0;blade<3;blade++){
+    const ang=blade*Math.PI*2/3-.6, endx=cx+Math.cos(ang)*57*s, endy=yy+Math.sin(ang)*57*s;
+    line(cx,yy,endx,endy,62,-10,1);
+   }
+   for(let a=0;a<2*Math.PI;a+=.11)point(cx+5*s*Math.cos(a),yy+5*s*Math.sin(a),-8,2);
+ }
+ turbine(591,374,1.0);turbine(678,346,.75);
+ // Links tie different kinds of infrastructure into an imagined relationship network.
+ const anchors=[{x:158,y:320,l:'ASSETS'}, {x:600,y:191,l:'ENERGY'}, {x:678,y:342,l:'OPERATORS'},
+                {x:138,y:158,l:'PARTNERS'}, {x:574,y:416,l:'CAPITAL'}];
+ anchors.forEach((a,i)=>{
+  links.push({x:a.x,y:a.y,l:a.l});
+  curve(p=>{
+    const m=(i%2?-.18:.23)*120*Math.sin(Math.PI*p);
+    return [P.x+(a.x-P.x)*p+m*.3,P.y+(a.y-P.y)*p+m];
+  },70,0,2);
+  for(let k=0;k<42;k++){
+   const t=k/42*Math.PI*2;
+   point(a.x+10*Math.cos(t),a.y+10*Math.sin(t),0,2);
+  }
+ });
+ // Outlying fibres: slight random perturbations break the rigid CAD feel.
+ for(let f=0;f<34;f++){
+  const alpha=(f/34-.5)*2.2,endx=753,endy=205+f*5.9;
+  curve(p=>[500+(endx-500)*p,260+Math.sin(alpha)*80*(1-p)+p*(endy-260)+Math.sin(p*5+f)*p*(1-p)*15],44,-12,0);
+ }
+ const CSS={line:[111,171,221],bright:[211,237,255],ice:[154,211,255]};
+ let width=760,height=530,dpr=1,visible=true,animation=0,ptr={x:P.x,y:P.y,on:false},cur={x:P.x,y:P.y};
+ const born=performance.now();let stopped=false,lastFrame=0;
+ function fit(){
+   const r=scene.getBoundingClientRect();if(r.width<1||r.height<1)return;
+   dpr=Math.min(devicePixelRatio||1,1.7);
+   canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));
+   width=r.width;height=r.height;draw(performance.now());
+ }
+ function projection(){
+   const scale=Math.min(width/(width<560?560:760),height/530);
+   return {scale,x:(width-760*scale)/2,y:(height-530*scale)/2};
+ }
+ function move(e){
+   const b=scene.getBoundingClientRect(),v=projection();
+   ptr.x=((e.clientX-b.left)-v.x)/v.scale;
+   ptr.y=((e.clientY-b.top)-v.y)/v.scale;
+   ptr.on=true;
+ }
+ scene.addEventListener('pointermove',move,{passive:true});scene.addEventListener('pointerleave',()=>ptr.on=false);
+ document.addEventListener('visibilitychange',()=>{visible=!document.hidden;if(visible&&!stopped)requestAnimationFrame(frame);});
+ if('IntersectionObserver'in window){new IntersectionObserver(entries=>{visible=entries[0].isIntersecting&&!document.hidden;if(visible&&!stopped)requestAnimationFrame(frame);},{threshold:0.01}).observe(scene);}
+ if('ResizeObserver'in window)new ResizeObserver(fit).observe(scene);else addEventListener('resize',fit);
+ function traceBezier(a,b,p,lift){const t=1-p,cx=(a.x+b.x)/2,cy=(a.y+b.y)/2+lift;return {x:(1-t)*(1-t)*a.x+2*p*t*cx+p*p*b.x,y:t*t*a.y+2*p*t*cy+p*p*b.y};}
+ function draw(now){
+  const elapsed=reduced?4:(now-born)/1000;
+  const entrance=Math.min(1,Math.max(0,elapsed/2.3));
+  const ease=1-Math.pow(1-entrance,3);
+  const shift=reduced?0:now*.00035;
+  cur.x+=( (ptr.on?ptr.x:P.x+Math.sin(shift)*95)-cur.x)*.09;
+  cur.y+=( (ptr.on?ptr.y:P.y+Math.cos(shift*.8)*55)-cur.y)*.09;
+  const v=projection();
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,width,height);
+  ctx.setTransform(dpr*v.scale,0,0,dpr*v.scale,dpr*v.x,dpr*v.y);
+  const shiftX=(cur.x-P.x)*.018,shiftY=(cur.y-P.y)*.012;
+  const halo=ctx.createRadialGradient(P.x,P.y,7,P.x,P.y,250);
+  halo.addColorStop(0,'rgba(100,169,236,.095)');halo.addColorStop(.52,'rgba(83,145,205,.055)');halo.addColorStop(1,'rgba(83,145,205,0)');
+  ctx.fillStyle=halo;ctx.fillRect(110,25,560,475);
+  // Faint, dynamic elliptical grid. Never treated as real geospatial information.
+  ctx.save();ctx.translate(shiftX*.6,shiftY*.6);
+  for(let k=0;k<4;k++){
+    ctx.beginPath();ctx.ellipse(P.x,P.y,112+k*27,(112+k*27)*.69,-.11,0,Math.PI*2);
+    ctx.lineWidth=.7;ctx.strokeStyle=`rgba(141,194,238,${.11-k*.021})`;ctx.stroke();
+  }
+  ctx.restore();
+  ctx.globalCompositeOperation='lighter';
+  dots.forEach((p,i)=>{
+    const local=reduced?1:Math.min(1,Math.max(0,(entrance-p.delay*.35)/.65));
+    const e=local*local*(3-2*local);
+    if(e<=.002)return;
+    const angle=p.r*6.2832;
+    const rx=P.x+Math.cos(angle)*(110+p.z*.7),ry=P.y+Math.sin(angle)*(72+p.z*.3);
+    const x=rx+(p.x-rx)*e+shiftX*(p.group===1?1.0:.45);
+    const y=ry+(p.y-ry)*e+shiftY*(p.group===1?1.0:.45);
+    const distance=Math.hypot(x-cur.x,y-cur.y);
+    const lit=ptr.on?Math.max(0,1-distance/130):.08;
+    const ripple=reduced?0:Math.sin(now*.0018+i*.13)*.07;
+    const shade=.27+p.r*.51+lit*.75+ripple;
+    const col=(p.group===2?CSS.bright:p.group===1?CSS.ice:CSS.line);
+    const alpha=Math.min(.97,shade*e);
+    const size=(.64+p.r*.91)*(p.group===2?1.14:1);
+    ctx.fillStyle=`rgba(${col.join(',')},${Math.max(0,alpha).toFixed(3)})`;
+    ctx.fillRect(x-size*.5,y-size*.5,size,size);
+    if(lit>.44 && p.r>.86){ctx.beginPath();ctx.arc(x,y,size*2.0,0,6.283);ctx.fillStyle=`rgba(155,207,250,${lit*.045})`;ctx.fill();}
+  });
+  ctx.globalCompositeOperation='source-over';
+  // Fine tracer pulses along connectivity arcs.
+  if(!reduced&&entrance>.48){
+   links.forEach((node,i)=>{
+      const t=(now*.00013+i*.17)%1;
+      const pt=traceBezier(P,node,t,Math.sin(i*2.5)*31);
+      ctx.beginPath();ctx.arc(pt.x,pt.y,1.9,0,6.283);ctx.fillStyle='rgba(198,230,255,.78)';ctx.fill();
+    });
+  }
+  // A soft cursor-activated scan-light, confined to the lens.
+  if(ptr.on&&!reduced){
+   const grad=ctx.createRadialGradient(cur.x,cur.y,0,cur.x,cur.y,80);
+   grad.addColorStop(0,'rgba(171,220,254,.085)');grad.addColorStop(1,'rgba(171,220,254,0)');ctx.fillStyle=grad;ctx.fillRect(cur.x-80,cur.y-80,160,160);
+  }
+  ctx.fillStyle='rgba(188,219,247,.57)';ctx.font='600 9px system-ui,sans-serif';
+  ctx.textAlign='center';ctx.letterSpacing='1px';
+  for(const n of links){
+    const alpha=Math.min(1,(ease-.45)*2);ctx.fillStyle=`rgba(171,210,247,${alpha*.66})`;
+    if(alpha>.15)ctx.fillText(n.l,n.x,n.y-18);
+  }
+ }
+ function frame(now){if(stopped||!visible)return;
+  if(now-lastFrame<27){requestAnimationFrame(frame);return;}
+  lastFrame=now;draw(now);
+  if(!reduced)requestAnimationFrame(frame);
+ }
+ fit();requestAnimationFrame(frame);
+ if(reduced)requestAnimationFrame(()=>draw(performance.now()));
+})();
+</script>
+</body>
+</html>
